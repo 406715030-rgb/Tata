@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kata Nama — เพื่อนซี้นักสำรวจคำนาม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#4FB6E8;
+    --sky-deep:#2E8FC7;
+    --sun:#FFC93C;
+    --grass:#5FCB8D;
+    --coral:#FF6B6B;
+    --plum:#3A2E5C;
+    --cream:#FFFDF6;
+    --lilac:#B79CED;
+    --paper:#F3F8FF;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Nunito', sans-serif;
+    background:var(--paper);
+    color:var(--plum);
+  }
+  h1,h2,h3,.display{ font-family:'Baloo 2', sans-serif; color:var(--plum); margin:0; }
+  .page{
+    min-height:100vh;
+    padding:70px 20px 110px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+  .page-tag{
+    position:absolute; top:22px; left:22px;
+    background:var(--cream); border-radius:999px; padding:6px 16px;
+    font-weight:800; font-size:0.8rem; color:var(--sky-deep);
+    box-shadow:0 4px 10px rgba(58,46,92,0.12);
+  }
+  /* dot nav */
+  .dotnav{
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+    display:flex; gap:10px; background:rgba(255,255,255,0.9);
+    padding:10px 16px; border-radius:999px; box-shadow:0 6px 20px rgba(58,46,92,0.2);
+    z-index:50;
+  }
+  .dot{
+    width:12px; height:12px; border-radius:50%; background:#D7E4F5; cursor:pointer; border:none; padding:0;
+    transition:.2s;
+  }
+  .dot.active{background:var(--coral); width:26px; border-radius:8px;}
+
+  /* ===== PAGE 1: COVER ===== */
+  #p1{
+    background: linear-gradient(180deg, var(--sky) 0%, var(--sky-deep) 100%);
+    color:white; text-align:center; overflow:hidden;
+  }
+  .clouds{
+    position:absolute; inset:0; pointer-events:none;
+    background-image:
+      radial-gradient(60px 34px at 10% 20%, rgba(255,255,255,0.5), transparent 70%),
+      radial-gradient(80px 40px at 85% 15%, rgba(255,255,255,0.4), transparent 70%),
+      radial-gradient(70px 36px at 75% 80%, rgba(255,255,255,0.35), transparent 70%),
+      radial-gradient(50px 28px at 15% 75%, rgba(255,255,255,0.4), transparent 70%);
+  }
+  .mascot{ font-size:5.5rem; position:relative; margin-bottom:6px; animation:bob 3s ease-in-out infinite; }
+  @keyframes bob{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-14px);} }
+  #p1 h1{ position:relative; color:white; font-size:clamp(2.6rem,9vw,4.5rem); text-shadow:0 6px 0 rgba(0,0,0,0.12); }
+  #p1 .badge-title{
+    position:relative; background:var(--sun); color:var(--plum); font-weight:800;
+    padding:6px 20px; border-radius:999px; font-size:0.85rem; letter-spacing:0.08em; margin-bottom:16px;
+  }
+  #p1 .sub{ position:relative; max-width:420px; margin:16px 0 30px; font-size:1.1rem; font-weight:700; color:rgba(255,255,255,0.95); }
+  .start-btn{
+    position:relative; background:var(--sun); color:var(--plum); border:none; font-family:'Baloo 2';
+    font-weight:700; font-size:1.15rem; padding:16px 38px; border-radius:999px; cursor:pointer;
+    box-shadow:0 8px 0 #E0A61F; transition:.15s;
+  }
+  .start-btn:active{ transform:translateY(6px); box-shadow:0 2px 0 #E0A61F; }
+  .quote-strip{
+    position:relative; margin-top:40px; background:rgba(255,255,255,0.15); border-radius:16px; padding:14px 22px;
+    font-style:italic; font-weight:700; max-width:460px; font-size:0.95rem;
+  }
+
+  /* ===== PAGE 2: TOC ===== */
+  #p2{ background:var(--paper); }
+  .toc-card{
+    background:var(--cream); border-radius:28px; padding:36px 30px; max-width:480px; width:100%;
+    box-shadow:0 16px 40px rgba(58,46,92,0.12); border:4px dashed var(--lilac);
+  }
+  .toc-card h2{ text-align:center; font-size:1.8rem; margin-bottom:22px; }
+  .toc-row{
+    display:flex; align-items:center; gap:14px; background:var(--paper); border-radius:16px;
+    padding:14px 16px; margin-bottom:12px; font-weight:800; cursor:pointer; transition:.15s;
+    border:3px solid transparent;
+  }
+  .toc-row:hover{ border-color:var(--sun); transform:translateX(4px); }
+  .toc-emoji{ font-size:1.6rem; }
+
+  /* ===== PAGE 3: CONTENT ===== */
+  #p3{ background:linear-gradient(180deg,var(--paper),#EAF3FF); }
+  .content-wrap{ max-width:640px; width:100%; }
+  .content-wrap h2{ text-align:center; font-size:2rem; margin-bottom:8px; }
+  .content-wrap .lead{ text-align:center; font-weight:700; color:var(--sky-deep); margin-bottom:26px; }
+  .fact-card{
+    background:var(--cream); border-radius:22px; padding:22px 24px; margin-bottom:16px;
+    box-shadow:0 10px 24px rgba(58,46,92,0.08); display:flex; gap:16px; align-items:flex-start;
+  }
+  .fact-emoji{ font-size:2.2rem; flex-shrink:0; }
+  .fact-card h3{ font-size:1.25rem; margin-bottom:6px; }
+  .type-am{ border-left:8px solid var(--grass); }
+  .type-khas{ border-left:8px solid var(--sun); }
+  .type-ganti{ border-left:8px solid var(--coral); }
+  .word-tags{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .word-tag{ background:var(--paper); padding:6px 14px; border-radius:999px; font-weight:800; font-size:0.9rem; }
+  .example-line{
+    background:var(--paper); border-radius:10px; padding:8px 14px; font-style:italic; font-weight:700;
+    margin-top:8px; font-size:0.92rem;
+  }
+
+  /* ===== PAGE 4 & 5: ACTIVITIES ===== */
+  .act-page{ background:linear-gradient(180deg,#EAF3FF,var(--paper)); }
+  .act-card{
+    background:var(--cream); border-radius:28px; padding:32px 26px; max-width:600px; width:100%;
+    box-shadow:0 16px 40px rgba(58,46,92,0.12);
+  }
+  .act-card h2{ font-size:1.9rem; text-align:center; }
+  .act-card .instructions{ text-align:center; font-weight:700; color:var(--sky-deep); margin:8px 0 22px; }
+
+  .word-bank{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:22px; }
+  .kchip{
+    padding:10px 18px; border-radius:999px; border:3px solid var(--plum); background:white;
+    font-weight:800; cursor:pointer; font-size:1rem; font-family:'Baloo 2'; transition:.15s;
+  }
+  .kchip.selected{ background:var(--sun); }
+  .kchip.placed{ opacity:0.3; cursor:default; }
+  .kchip.shake{ animation:shake .35s; }
+  @keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+
+  .kbuckets{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  @media (max-width:560px){ .kbuckets{ grid-template-columns:1fr; } }
+  .kbucket{
+    border-radius:18px; padding:14px; min-height:130px; cursor:pointer; text-align:center; transition:.15s;
+    border:3px solid;
+  }
+  .kbucket.am{ background:#EAFBF1; border-color:var(--grass); }
+  .kbucket.khas{ background:#FFF7E0; border-color:var(--sun); }
+  .kbucket.ganti{ background:#FFECEC; border-color:var(--coral); }
+  .kbucket:hover{ transform:scale(1.03); }
+  .kbucket h4{ font-family:'Baloo 2'; margin:0 0 8px; font-size:1rem; }
+  .kbucket .item{ background:white; border-radius:8px; padding:4px 8px; margin-bottom:6px; font-size:0.85rem; font-weight:700; }
+
+  .fb-banner{
+    margin-top:18px; padding:14px 18px; border-radius:14px; font-weight:800; text-align:center; min-height:24px;
+    display:none;
+  }
+  .fb-banner.show{ display:block; }
+  .fb-ok{ background:#DFF6E7; color:#1F7A44; }
+  .fb-bad{ background:#FFE3E3; color:#C23D3D; }
+
+  .blank-q{ background:var(--paper); border-radius:16px; padding:18px 20px; margin-bottom:16px; }
+  .blank-q .qline{ font-weight:800; font-size:1.05rem; margin-bottom:12px; }
+  .blank-opts{ display:flex; flex-wrap:wrap; gap:8px; }
+  .blank-btn{
+    padding:8px 16px; border-radius:999px; border:3px solid var(--plum); background:white;
+    font-weight:800; cursor:pointer; font-family:'Nunito'; transition:.15s;
+  }
+  .blank-btn.correct{ background:var(--grass); border-color:var(--grass); color:white; }
+  .blank-btn.wrong{ background:var(--coral); border-color:var(--coral); color:white; }
+  .blank-result{ margin-top:8px; font-weight:800; font-size:0.9rem; min-height:20px; }
+
+  .key-btn{
+    display:block; margin:22px auto 0; background:var(--lilac); color:white; border:none;
+    font-family:'Baloo 2'; font-weight:700; padding:12px 26px; border-radius:999px; cursor:pointer; font-size:1rem;
+  }
+  .answer-key{
+    display:none; margin-top:18px; background:#F1ECFF; border-radius:14px; padding:16px 20px; font-weight:700;
+  }
+  .answer-key.show{ display:block; }
+  .answer-key ul{ margin:6px 0 0; padding-left:20px; }
+
+  .reset-btn2{
+    display:block; margin:14px auto 0; background:transparent; border:3px solid var(--plum); color:var(--plum);
+    padding:8px 20px; border-radius:999px; font-weight:800; cursor:pointer; font-family:'Baloo 2';
+  }
+
+  /* ===== PAGE 6: SUMMARY / BADGE ===== */
+  #p6{ background:linear-gradient(180deg,var(--sky-deep),var(--sky)); color:white; text-align:center; }
+  .badge-circle{
+    width:150px; height:150px; border-radius:50%; background:var(--sun); color:var(--plum);
+    display:flex; align-items:center; justify-content:center; font-size:3.5rem; margin:0 auto 20px;
+    box-shadow:0 10px 0 #E0A61F; border:6px solid white;
+  }
+  #p6 h2{ color:white; font-size:2.1rem; }
+  #p6 .sum-card{
+    background:rgba(255,255,255,0.12); border-radius:20px; padding:22px 26px; max-width:520px; margin:22px 0;
+    text-align:left;
+  }
+  #p6 .sum-card p{ font-weight:700; margin:6px 0; }
+  .restart2{
+    background:var(--cream); color:var(--sky-deep); border:none; font-family:'Baloo 2'; font-weight:700;
+    padding:14px 32px; border-radius:999px; cursor:pointer; font-size:1rem; margin-top:10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="dotnav" id="dotnav"></div>
+
+<!-- PAGE 1: COVER -->
+<section class="page" id="p1">
+  <div class="clouds"></div>
+  <span class="badge-title">สำหรับนักเรียนชั้นประถมศึกษาปีที่ 5</span>
+  <div class="mascot">🐯</div>
+  <h1>Kata Nama</h1>
+  <p class="sub">มาเป็นนักสำรวจคำนามภาษามลายูกับ "รีเมา" กันเถอะ!</p>
+  <button class="start-btn" onclick="goPage(2)">เริ่มผจญภัยกันเลย 🚀</button>
+  <div class="quote-strip">“Bahasa Melayu ialah bahasa yang indah dan mudah dipelajari.”</div>
+</section>
+
+<!-- PAGE 2: TOC -->
+<section class="page" id="p2">
+  <span class="page-tag">หน้า 2</span>
+  <div class="toc-card">
+    <h2>📖 สารบัญ</h2>
+    <div class="toc-row" onclick="goPage(3)"><span class="toc-emoji">🌟</span> Kata Nama คืออะไร?</div>
+    <div class="toc-row" onclick="goPage(4)"><span class="toc-emoji">🧩</span> กิจกรรมที่ 1: จัดหมวดคำ</div>
+    <div class="toc-row" onclick="goPage(5)"><span class="toc-emoji">✏️</span> กิจกรรมที่ 2: เติมคำในประโยค</div>
+    <div class="toc-row" onclick="goPage(6)"><span class="toc-emoji">🏅</span> สรุปบทเรียน + เหรียญรางวัล</div>
+  </div>
+</section>
+
+<!-- PAGE 3: CONTENT -->
+<section class="page" id="p3">
+  <span class="page-tag">หน้า 3</span>
+  <div class="content-wrap">
+    <h2>🌟 Kata Nama คืออะไร?</h2>
+    <p class="lead">Kata Nama คือคำที่ใช้เรียกชื่อ คน สัตว์ สิ่งของ สถานที่ และความรู้สึกต่าง ๆ</p>
+
+    <div class="fact-card type-am">
+      <div class="fact-emoji">🐱</div>
+      <div>
+        <h3>Kata Nama Am (คำนามทั่วไป)</h3>
+        <p>ชื่อเรียกทั่ว ๆ ไป ไม่เฉพาะเจาะจง</p>
+        <div class="word-tags">
+          <span class="word-tag">guru</span><span class="word-tag">kucing</span>
+          <span class="word-tag">buku</span><span class="word-tag">sekolah</span>
+        </div>
+        <div class="example-line">"Ali membaca buku di dalam kelas."</div>
+      </div>
+    </div>
+
+    <div class="fact-card type-khas">
+      <div class="fact-emoji">🏙️</div>
+      <div>
+        <h3>Kata Nama Khas (คำนามเฉพาะ)</h3>
+        <p>ชื่อเฉพาะของคน สถานที่ ประเทศ — ต้องขึ้นต้นด้วยตัวพิมพ์ใหญ่เสมอ!</p>
+        <div class="word-tags">
+          <span class="word-tag">Ali</span><span class="word-tag">Malaysia</span>
+          <span class="word-tag">Yala</span><span class="word-tag">Kuala Lumpur</span>
+        </div>
+        <div class="example-line">"Siti tinggal di Kuala Lumpur."</div>
+      </div>
+    </div>
+
+    <div class="fact-card type-ganti">
+      <div class="fact-emoji">🙋</div>
+      <div>
+        <h3>Kata Ganti Nama (คำสรรพนาม)</h3>
+        <p>คำที่ใช้แทนชื่อคน จะได้ไม่ต้องพูดชื่อซ้ำ ๆ</p>
+        <div class="word-tags">
+          <span class="word-tag">saya</span><span class="word-tag">dia</span>
+          <span class="word-tag">kami</span><span class="word-tag">mereka</span>
+        </div>
+        <div class="example-line">"Saya seorang murid. Dia ialah guru saya."</div>
+      </div>
+    </div>
+    <button class="start-btn" style="background:var(--grass); color:white; box-shadow:0 8px 0 #3E9E6A;" onclick="goPage(4)">ไปเล่นกิจกรรมกัน 🎮</button>
+  </div>
+</section>
+
+<!-- PAGE 4: ACTIVITY 1 -->
+<section class="page act-page" id="p4">
+  <span class="page-tag">หน้า 4</span>
+  <div class="act-card">
+    <h2>🧩 กิจกรรมที่ 1: จัดหมวดคำ</h2>
+    <p class="instructions">แตะคำศัพท์ แล้วแตะกล่องหมวดที่ถูกต้อง!</p>
+    <div class="word-bank" id="wordBank"></div>
+    <div class="kbuckets">
+      <div class="kbucket am" onclick="dropWord('am')"><h4>🐱 Kata Nama Am</h4><div id="bkt-am"></div></div>
+      <div class="kbucket khas" onclick="dropWord('khas')"><h4>🏙️ Kata Nama Khas</h4><div id="bkt-khas"></div></div>
+      <div class="kbucket ganti" onclick="dropWord('ganti')"><h4>🙋 Kata Ganti Nama</h4><div id="bkt-ganti"></div></div>
+    </div>
+    <div class="fb-banner" id="act1Fb"></div>
+    <button class="key-btn" onclick="toggleKey('key1')">🔑 ดูเฉลย</button>
+    <div class="answer-key" id="key1">
+      <p>เฉลย:</p>
+      <ul>
+        <li>Kata Nama Am: guru, kucing, sekolah, buku</li>
+        <li>Kata Nama Khas: Ali, Malaysia, Yala, Kuala Lumpur</li>
+        <li>Kata Ganti Nama: saya, dia, kami, mereka</li>
+      </ul>
+    </div>
+    <button class="reset-btn2" onclick="resetAct1()">↺ เริ่มใหม่</button>
+  </div>
+</section>
+
+<!-- PAGE 5: ACTIVITY 2 -->
+<section class="page act-page" id="p5">
+  <span class="page-tag">หน้า 5</span>
+  <div class="act-card">
+    <h2>✏️ กิจกรรมที่ 2: เติมคำในประโยค</h2>
+    <p class="instructions">เลือกคำที่เหมาะสมเติมลงในช่องว่าง!</p>
+    <div id="blankQuiz"></div>
+    <div class="fb-banner" id="act2Fb"></div>
+    <button class="key-btn" onclick="toggleKey('key2')">🔑 ดูเฉลย</button>
+    <div class="answer-key" id="key2">
+      <p>เฉลย:</p>
+      <ul>
+        <li>1. <b>Ahmad</b> tinggal di Yala. (Kata Nama Khas)</li>
+        <li>2. <b>Kucing</b> itu sedang tidur di atas kerusi. (Kata Nama Am)</li>
+        <li>3. <b>Mereka</b> pergi ke sekolah bersama-sama. (Kata Ganti Nama)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE 6: SUMMARY -->
+<section class="page" id="p6">
+  <span class="page-tag" style="background:rgba(255,255,255,0.15); color:white;">หน้า 6</span>
+  <div class="badge-circle">🏅</div>
+  <h2>เก่งมาก! เธอคือนักสำรวจ Kata Nama!</h2>
+  <div class="sum-card">
+    <p>🐱 <b>Kata Nama Am</b> — ชื่อทั่วไป เช่น guru, kucing, sekolah</p>
+    <p>🏙️ <b>Kata Nama Khas</b> — ชื่อเฉพาะ ขึ้นต้นตัวใหญ่ เช่น Ali, Malaysia</p>
+    <p>🙋 <b>Kata Ganti Nama</b> — คำแทนชื่อ เช่น saya, dia, mereka</p>
+  </div>
+  <button class="restart2" onclick="goPage(1)">↺ กลับไปเริ่มใหม่</button>
+</section>
+
+<script>
+/* ===== dot nav ===== */
+const totalPages = 6;
+const dotnav = document.getElementById('dotnav');
+for(let i=1;i<=totalPages;i++){
+  const d = document.createElement('button');
+  d.className = 'dot';
+  d.onclick = ()=> goPage(i);
+  d.id = 'dot-'+i;
+  dotnav.appendChild(d);
+}
+function goPage(n){
+  document.getElementById('p'+n).scrollIntoView({behavior:'smooth'});
+}
+function updateActiveDot(){
+  const pages = document.querySelectorAll('.page');
+  let current = 1;
+  pages.forEach((p,i)=>{
+    const rect = p.getBoundingClientRect();
+    if(rect.top <= window.innerHeight*0.5 && rect.bottom >= window.innerHeight*0.5) current = i+1;
+  });
+  for(let i=1;i<=totalPages;i++){
+    document.getElementById('dot-'+i).classList.toggle('active', i===current);
+  }
+}
+window.addEventListener('scroll', updateActiveDot);
+updateActiveDot();
+
+/* ===== ACTIVITY 1 ===== */
+const words = [
+  {w:'guru', t:'am'}, {w:'Ali', t:'khas'}, {w:'saya', t:'ganti'},
+  {w:'kucing', t:'am'}, {w:'Malaysia', t:'khas'}, {w:'dia', t:'ganti'},
+  {w:'sekolah', t:'am'}, {w:'Kuala Lumpur', t:'khas'}, {w:'mereka', t:'ganti'}
+];
+let selIdx = null, placedCount = 0;
+
+function renderBank(){
+  const bank = document.getElementById('wordBank');
+  bank.innerHTML = '';
+  words.forEach((item,i)=>{
+    const c = document.createElement('div');
+    c.className = 'kchip' + (item.placed ? ' placed':'');
+    c.textContent = item.w;
+    c.id = 'wc-'+i;
+    if(!item.placed) c.onclick = ()=> selectChip(i);
+    bank.appendChild(c);
+  });
+}
+function selectChip(i){
+  document.querySelectorAll('.kchip').forEach(c=>c.classList.remove('selected'));
+  selIdx = i;
+  document.getElementById('wc-'+i).classList.add('selected');
+}
+function dropWord(type){
+  if(selIdx===null) return;
+  const item = words[selIdx];
+  const chip = document.getElementById('wc-'+selIdx);
+  const fb = document.getElementById('act1Fb');
+  if(item.t === type){
+    item.placed = true; placedCount++;
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.textContent = '✅ ' + item.w;
+    document.getElementById('bkt-'+type).appendChild(el);
+    fb.textContent = '🟢 เก่งมาก! "' + item.w + '" ถูกต้องแล้ว!';
+    fb.className = 'fb-banner show fb-ok';
+    selIdx = null;
+    renderBank();
+    if(placedCount === words.length){
+      fb.textContent = '🎉 สุดยอด! จัดครบทุกคำแล้ว ไปกิจกรรมต่อไปกันเลย!';
+    }
+  } else {
+    chip.classList.add('shake');
+    setTimeout(()=>chip.classList.remove('shake'), 350);
+    fb.textContent = '🔴 ยังไม่ใช่ค่ะ ลองอ่านความหมายอีกครั้งแล้วลองใหม่นะ!';
+    fb.className = 'fb-banner show fb-bad';
+  }
+}
+function resetAct1(){
+  words.forEach(w=> w.placed=false);
+  placedCount = 0; selIdx = null;
+  ['am','khas','ganti'].forEach(t=> document.getElementById('bkt-'+t).innerHTML='');
+  document.getElementById('act1Fb').className = 'fb-banner';
+  document.getElementById('key1').classList.remove('show');
+  renderBank();
+}
+renderBank();
+
+/* ===== ACTIVITY 2 ===== */
+const blanks = [
+  { line:'____ tinggal di Yala.', options:['Ahmad','tinggal','di'], correct:'Ahmad',
+    okMsg:'🟢 ถูกต้อง! "Ahmad" เป็น Kata Nama Khas เพราะเป็นชื่อคน',
+    badMsg:'🔴 ยังไม่ใช่ค่ะ ลองดูว่าคำไหนคือ "ชื่อคน" ที่ขึ้นต้นด้วยตัวใหญ่' },
+  { line:'____ itu sedang tidur di atas kerusi.', options:['Kucing','Malaysia','kami'], correct:'Kucing',
+    okMsg:'🟢 เก่งมาก! "Kucing" เป็น Kata Nama Am เพราะเป็นชื่อสัตว์ทั่วไป',
+    badMsg:'🔴 ยังไม่ถูกค่ะ ลองหาคำที่เป็น "ชื่อสัตว์" ทั่วไปดูนะ' },
+  { line:'____ pergi ke sekolah bersama-sama.', options:['Siti','sekolah','Mereka'], correct:'Mereka',
+    okMsg:'🟢 ยอดเยี่ยม! "Mereka" เป็น Kata Ganti Nama ที่แทนกลุ่มคน',
+    badMsg:'🔴 ยังไม่ใช่นะ ลองหาคำที่ใช้ "แทนชื่อคนหลายคน"' }
+];
+function renderBlanks(){
+  const wrap = document.getElementById('blankQuiz');
+  wrap.innerHTML = '';
+  blanks.forEach((b,qi)=>{
+    const box = document.createElement('div');
+    box.className = 'blank-q';
+    const qline = document.createElement('div');
+    qline.className = 'qline';
+    qline.textContent = (qi+1)+'. '+b.line;
+    box.appendChild(qline);
+    const opts = document.createElement('div');
+    opts.className = 'blank-opts';
+    const result = document.createElement('div');
+    result.className = 'blank-result';
+    b.options.forEach(opt=>{
+      const btn = document.createElement('button');
+      btn.className = 'blank-btn';
+      btn.textContent = opt;
+      btn.onclick = ()=>{
+        if(box.dataset.answered) return;
+        box.dataset.answered = '1';
+        const allBtns = opts.querySelectorAll('.blank-btn');
+        allBtns.forEach(x=>{
+          if(x.textContent === b.correct) x.classList.add('correct');
+        });
+        if(opt === b.correct){
+          result.textContent = b.okMsg;
+          result.style.color = '#1F7A44';
+        } else {
+          btn.classList.add('wrong');
+          result.textContent = b.badMsg;
+          result.style.color = '#C23D3D';
+        }
+      };
+      opts.appendChild(btn);
+    });
+    box.appendChild(opts);
+    box.appendChild(result);
+    wrap.appendChild(box);
+  });
+}
+renderBlanks();
+
+function toggleKey(id){
+  document.getElementById(id).classList.toggle('show');
+}
+</script>
+</body>
+</html>
